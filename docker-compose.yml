@@ -1,0 +1,17 @@
+services:
+  streamlit:
+    build:
+      context: ./Streamlit
+    ##port outside container and inside container
+    ports:
+      - "8502:8501"
+    volumes:
+      - ./Dataset:/data
+
+  flask:
+    build:
+      context: ./Flask
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./Dataset:/data
