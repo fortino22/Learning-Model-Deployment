@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify
 import pandas as pd
 import numpy as np
+import pickle
+import os
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
@@ -8,6 +10,8 @@ from sklearn.metrics import mean_squared_error, r2_score
 app = Flask(__name__)
 
 df = pd.read_csv("/data/Advertising.csv", index_col=0)
+
+MODEL_PATH = "/data/model.pkl"
 
 
 @app.route("/health")
@@ -19,7 +23,6 @@ def health():
 def predict():
     body = request.get_json()
 
-    ##buat tau isi request body
     print("Incoming Request Body:", body)
 
     missing = [f for f in ["TV", "Radio", "Newspaper"] if f not in body]
@@ -39,6 +42,9 @@ def predict():
 
     model = LinearRegression()
     model.fit(X_train, y_train)
+
+    with open(MODEL_PATH, "wb") as f:
+        pickle.dump(model, f)
 
     y_pred = model.predict(X_test)
     r2   = r2_score(y_test, y_pred)
